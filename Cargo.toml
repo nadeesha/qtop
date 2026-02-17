@@ -2,6 +2,9 @@
 name = "qtop"
 version = "0.1.0"
 edition = "2024"
+description = "A tastefully designed process explorer and manager for macOS"
+license = "MIT"
+repository = "https://github.com/nadeesha/qtop"
 
 [dependencies]
 ratatui = "0.29"

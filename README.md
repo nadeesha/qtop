@@ -6,21 +6,23 @@ A tastefully designed process explorer and manager for MacOS.
 
 - A sleek TUI that displays your running processes with live-updating metrics.
 - Per-process network throughput monitoring (bytes in/out per second) via macOS `nettop`.
-- Sort processes by CPU, memory, network in, network out, PID, or name — press the same key again to toggle ascending/descending.
+- Sort processes by CPU, memory, network in, network out, PID, or name.
 - Search processes by pattern to filter the list.
-- Kill a single selected process, or bulk kill (killall) all processes matching a name or search pattern, with confirmation.
+- Kill a single selected process, or bulk kill (killall) all processes matching a name or search pattern.
 
 ## Installation
 
-Requires the Rust toolchain. macOS only.
+```sh
+brew install nadeesha/tap/qtop
+```
+
+Or build from source (requires the Rust toolchain):
 
 ```sh
-git clone <repo-url>
+git clone https://github.com/nadeesha/qtop.git
 cd qtop
 cargo build --release
 ```
-
-The binary will be at `target/release/qtop`. Or use `cargo run` for dev mode.
 
 ## Usage
 
