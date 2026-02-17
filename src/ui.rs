@@ -50,7 +50,7 @@ pub fn render(frame: &mut Frame, app: &App) {
     let chunks = Layout::vertical([
         Constraint::Length(1), // header
         Constraint::Min(0),   // table
-        Constraint::Length(1), // footer
+        Constraint::Length(2), // footer
     ])
     .split(area);
 
@@ -138,7 +138,7 @@ fn make_row(r: &ProcessRow) -> Row<'static> {
 
 fn render_footer(frame: &mut Frame, area: Rect, app: &App) {
     if let Some(ref confirm) = app.confirm_kill_all {
-        let footer = Paragraph::new(Line::from(vec![
+        let line1 = Line::from(vec![
             Span::styled(
                 format!(" Kill all {} processes {}? ", confirm.count, confirm.label),
                 Style::default()
@@ -146,17 +146,21 @@ fn render_footer(frame: &mut Frame, area: Rect, app: &App) {
                     .bg(Color::Red)
                     .add_modifier(Modifier::BOLD),
             ),
+        ]);
+        let line2 = Line::from(vec![
+            Span::raw(" "),
             Span::styled(" y ", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
-            Span::raw("yes  "),
+            Span::raw(" yes  "),
             Span::styled(" n ", Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)),
-            Span::raw("no"),
-        ]));
+            Span::raw(" no"),
+        ]);
+        let footer = Paragraph::new(vec![line1, line2]);
         frame.render_widget(footer, area);
         return;
     }
 
     if app.search_mode {
-        let footer = Paragraph::new(Line::from(vec![
+        let line1 = Line::from(vec![
             Span::styled(" /", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
             Span::raw(&app.search_query),
             Span::styled("_", Style::default().fg(Color::Cyan)),
@@ -164,15 +168,21 @@ fn render_footer(frame: &mut Frame, area: Rect, app: &App) {
                 format!("  {} matches", app.rows().len()),
                 Style::default().fg(Color::DarkGray),
             ),
-            Span::styled("  enter confirm  esc cancel", Style::default().fg(Color::DarkGray)),
-        ]));
+        ]);
+        let line2 = Line::from(vec![
+            Span::styled("  enter ", Style::default().fg(Color::DarkGray).add_modifier(Modifier::BOLD)),
+            Span::styled("confirm  ", Style::default().fg(Color::DarkGray)),
+            Span::styled("esc ", Style::default().fg(Color::DarkGray).add_modifier(Modifier::BOLD)),
+            Span::styled("cancel", Style::default().fg(Color::DarkGray)),
+        ]);
+        let footer = Paragraph::new(vec![line1, line2]);
         frame.render_widget(footer, area);
         return;
     }
 
     let rows_data = app.rows();
 
-    let mut spans = vec![
+    let mut info_spans = vec![
         Span::styled(
             " Sort: ",
             Style::default()
@@ -183,27 +193,30 @@ fn render_footer(frame: &mut Frame, area: Rect, app: &App) {
     ];
 
     if !app.search_query.is_empty() {
-        spans.push(Span::styled(
+        info_spans.push(Span::styled(
             format!("  |  filter: '{}'", app.search_query),
             Style::default().fg(Color::Cyan),
         ));
     }
 
-    let help_text = if app.selected.is_some() {
-        "q kill  |  k kill all by name  |  esc deselect  |  ↑/↓ select"
-    } else if !app.search_query.is_empty() {
-        "k kill all  |  / search  |  esc clear  |  ↑/↓ select  |  q quit"
-    } else {
-        "/ search  |  ↑/↓ select  |  q quit"
-    };
-
-    spans.push(Span::raw(format!("  |  {}", help_text)));
-    spans.push(Span::styled(
+    info_spans.push(Span::styled(
         format!("  |  {} processes", rows_data.len()),
         Style::default().fg(Color::DarkGray),
     ));
 
-    let footer = Paragraph::new(Line::from(spans))
+    let line1 = Line::from(info_spans);
+
+    let help_text = if app.selected.is_some() {
+        " q kill  |  k kill all by name  |  esc deselect  |  ↑/↓ select"
+    } else if !app.search_query.is_empty() {
+        " k kill all  |  / search  |  esc clear  |  ↑/↓ select  |  q quit"
+    } else {
+        " / search  |  ↑/↓ select  |  q quit"
+    };
+
+    let line2 = Line::from(Span::styled(help_text, Style::default().fg(Color::DarkGray)));
+
+    let footer = Paragraph::new(vec![line1, line2])
         .style(Style::default().fg(Color::Gray));
     frame.render_widget(footer, area);
 }
